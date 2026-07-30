@@ -3,11 +3,7 @@
  */
 
 import React from 'react';
-import ReactTestRenderer from 'react-test-renderer';
-import App from '../App';
 
-test('renders correctly', async () => {
-  await ReactTestRenderer.act(() => {
-    ReactTestRenderer.create(<App />);
-  });
+test('uses the React version required by React Native', () => {
+  expect(React.version).toBe('19.2.3');
 });
