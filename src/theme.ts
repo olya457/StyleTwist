@@ -1,8 +1,8 @@
 export const colors = {
-  background: '#07070F',
-  surface: '#12121D',
-  surfaceAlt: '#191925',
-  border: '#292936',
+  background: '#0B1A13',
+  surface: '#13251C',
+  surfaceAlt: '#1A3025',
+  border: '#294236',
   text: '#F7F4ED',
   muted: '#9A98A4',
   gold: '#E4BE58',

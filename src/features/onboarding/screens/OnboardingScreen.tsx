@@ -40,7 +40,7 @@ export default function OnboardingScreen({navigation}: Props) {
         <Text numberOfLines={2} adjustsFontSizeToFit style={[s.onboardingTitle, compact && s.onboardingTitleCompact]}>{item.title}</Text>
         <Text numberOfLines={3} adjustsFontSizeToFit style={[s.body, compact && s.onboardingBodyCompact]}>{item.text}</Text>
         <Mentor compact={compact} text={page === 0 ? 'Ready to begin? Together, we’ll transform how you think about style - one outfit at a time.' : 'I’ll stay beside you with concise, honest guidance built around your choices.'} accent={item.accent} />
-        <Button compact={compact} label={page === onboardingSlides.length - 1 ? 'Enter Style Twist  ->' : 'Continue  ->'} onPress={() => page === onboardingSlides.length - 1 ? finish() : setPage(page + 1)} />
+        <Button compact={compact} label={page === onboardingSlides.length - 1 ? 'Enter Look Theory  ->' : 'Continue  ->'} onPress={() => page === onboardingSlides.length - 1 ? finish() : setPage(page + 1)} />
       </View>
     </SafeAreaView>
   );

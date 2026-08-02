@@ -37,7 +37,7 @@ export default function LaunchScreen({navigation}: Props) {
       <Animated.View style={[s.launchGlow, {transform: [{scale: pulse}]}]} />
       <Animated.View style={[s.launchLogoWrap, {opacity: fade}]}>
         <Image source={require('../../../assets/ui/MarcoAvatar.png')} style={s.launchLogo} />
-        <Text style={s.brand}>STYLE TWIST</Text>
+        <Text style={s.brand}>LOOK THEORY</Text>
         <Text style={s.brandTag}>YOUR PERSONAL FASHION MENTOR</Text>
       </Animated.View>
       <View style={s.waveRow}>

@@ -1,4 +1,4 @@
-package com.style.twist
+package com.looktheory
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

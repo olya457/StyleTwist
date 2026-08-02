@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, {createContext, useContext, useEffect, useMemo, useState} from 'react';
 import {ImageSourcePropType} from 'react-native';
+import {articles} from './data/articles';
 import {Clothing, initialClothes} from './data/clothing';
 
 export type SavedAdvice = {id: string; question: string; answer: string; date: string};
@@ -29,6 +30,15 @@ type Store = {
 
 const Context = createContext<Store | null>(null);
 const key = '@style_twist_state_v1';
+const validFavoriteIds = new Set(articles.map(article => article.id));
+
+function normalizeFavorites(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return [...new Set(value.filter((item): item is string => typeof item === 'string' && validFavoriteIds.has(item)))];
+}
 
 export function StoreProvider({children}: {children: React.ReactNode}) {
   const [hydrated, setHydrated] = useState(false);
@@ -59,7 +69,7 @@ export function StoreProvider({children}: {children: React.ReactNode}) {
         }
         setSaved(parsed.saved ?? []);
         setSavedOutfits(parsed.savedOutfits ?? []);
-        setFavorites(parsed.favorites ?? []);
+        setFavorites(normalizeFavorites(parsed.favorites));
         setAttempts(parsed.attempts ?? []);
         setOnboardingDone(parsed.onboardingDone ?? false);
       }
@@ -97,7 +107,10 @@ export function StoreProvider({children}: {children: React.ReactNode}) {
         : [{id: `${Date.now()}`, date: new Date().toISOString(), items, score}, ...current];
     }),
     deleteSavedOutfit: id => setSavedOutfits(current => current.filter(item => item.id !== id)),
-    toggleFavorite: id => setFavorites(current => current.includes(id) ? current.filter(value => value !== id) : [id, ...current]),
+    toggleFavorite: id => setFavorites(current => {
+      const normalized = normalizeFavorites(current);
+      return normalized.includes(id) ? normalized.filter(favoriteId => favoriteId !== id) : [id, ...normalized];
+    }),
     addAttempt: (score, duration) => setAttempts(current => [{id: `${Date.now()}`, date: new Date().toISOString(), score, duration}, ...current]),
     clearAttempts: () => setAttempts([]),
     finishOnboarding: () => setOnboardingDone(true),

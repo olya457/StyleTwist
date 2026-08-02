@@ -1,4 +1,4 @@
-package com.style.twist
+package com.looktheory
 
 import android.app.Application
 import com.facebook.react.PackageList
