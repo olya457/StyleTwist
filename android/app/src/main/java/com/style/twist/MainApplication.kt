@@ -1,4 +1,4 @@
-package com.styletwist
+package com.style.twist
 
 import android.app.Application
 import com.facebook.react.PackageList

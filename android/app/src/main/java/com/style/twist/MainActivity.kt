@@ -1,4 +1,4 @@
-package com.styletwist
+package com.style.twist
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
