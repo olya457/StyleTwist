@@ -12,12 +12,12 @@ import {MainTabParamList} from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 const icons: Record<keyof MainTabParamList, string> = {
-  Outfit: '♙',
-  Wardrobe: '▦',
-  Marco: '◌',
-  Saved: '◇',
-  Journal: '▤',
-  Quiz: '☆',
+  Outfit: '🧍',
+  Wardrobe: '👔',
+  Marco: '🕶️',
+  Saved: '🎒',
+  Journal: '📰',
+  Quiz: '🏆',
 };
 
 function TabIcon({name, color}: {name: keyof MainTabParamList; color: string}) {
@@ -32,7 +32,7 @@ export default function MainTabs() {
         tabBarStyle: styles.bar,
         tabBarActiveTintColor: colors.gold,
         tabBarInactiveTintColor: '#686773',
-        tabBarLabelStyle: styles.label,
+        tabBarShowLabel: false,
         tabBarIcon: ({color}) => <TabIcon name={route.name} color={color} />,
       })}>
       <Tab.Screen name="Outfit" component={OutfitScreen} />
@@ -50,14 +50,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#090911',
     borderTopColor: colors.border,
     height: Platform.OS === 'ios' ? 82 : 64,
+    bottom: 20,
     paddingTop: 6,
   },
-  label: {
-    fontSize: 9,
-    marginBottom: Platform.OS === 'ios' ? 0 : 6,
-  },
   icon: {
-    fontSize: 20,
-    height: 24,
+    fontSize: 22,
+    height: 28,
   },
 });
