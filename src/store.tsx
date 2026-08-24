@@ -6,6 +6,31 @@ import {Clothing, initialClothes} from './data/clothing';
 export type SavedAdvice = {id: string; question: string; answer: string; date: string};
 export type SavedOutfit = {id: string; date: string; items: Clothing[]; score?: number};
 export type QuizAttempt = {id: string; date: string; score: number; duration: number};
+export type PlannerStatus = 'draft' | 'ready' | 'worn';
+export type PlannedLook = {
+  id: string;
+  title: string;
+  occasion: string;
+  date: string;
+  notes: string;
+  items: Clothing[];
+  checklist: string[];
+  completedChecklist: string[];
+  status: PlannerStatus;
+};
+export type TripPlan = {
+  id: string;
+  title: string;
+  destination: string;
+  startDate: string;
+  duration: number;
+  vibe: string;
+  notes: string;
+  capsuleItems: Clothing[];
+  dailyLooks: Array<{day: number; focus: string; itemIds: string[]}>;
+  packingChecklist: string[];
+  packedChecklist: string[];
+};
 
 type Store = {
   hydrated: boolean;
@@ -14,6 +39,8 @@ type Store = {
   savedOutfits: SavedOutfit[];
   favorites: string[];
   attempts: QuizAttempt[];
+  plannedLooks: PlannedLook[];
+  tripPlans: TripPlan[];
   onboardingDone: boolean;
   addClothing: (value: Omit<Clothing, 'id' | 'custom'>) => void;
   deleteClothing: (id: string) => void;
@@ -24,6 +51,13 @@ type Store = {
   toggleFavorite: (id: string) => void;
   addAttempt: (score: number, duration: number) => void;
   clearAttempts: () => void;
+  addPlannedLook: (value: Omit<PlannedLook, 'id'>) => void;
+  updatePlannedLookStatus: (id: string, status: PlannerStatus) => void;
+  togglePlannedLookChecklist: (id: string, item: string) => void;
+  deletePlannedLook: (id: string) => void;
+  addTripPlan: (value: Omit<TripPlan, 'id'>) => void;
+  toggleTripPackedItem: (id: string, item: string) => void;
+  deleteTripPlan: (id: string) => void;
   finishOnboarding: () => void;
 };
 
@@ -37,6 +71,8 @@ export function StoreProvider({children}: {children: React.ReactNode}) {
   const [savedOutfits, setSavedOutfits] = useState<SavedOutfit[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [attempts, setAttempts] = useState<QuizAttempt[]>([]);
+  const [plannedLooks, setPlannedLooks] = useState<PlannedLook[]>([]);
+  const [tripPlans, setTripPlans] = useState<TripPlan[]>([]);
   const [onboardingDone, setOnboardingDone] = useState(false);
 
   useEffect(() => {
@@ -48,6 +84,8 @@ export function StoreProvider({children}: {children: React.ReactNode}) {
           savedOutfits?: SavedOutfit[];
           favorites?: string[];
           attempts?: QuizAttempt[];
+          plannedLooks?: PlannedLook[];
+          tripPlans?: TripPlan[];
           onboardingDone?: boolean;
         };
         if (parsed.clothes) {
@@ -61,6 +99,8 @@ export function StoreProvider({children}: {children: React.ReactNode}) {
         setSavedOutfits(parsed.savedOutfits ?? []);
         setFavorites(parsed.favorites ?? []);
         setAttempts(parsed.attempts ?? []);
+        setPlannedLooks(parsed.plannedLooks ?? []);
+        setTripPlans(parsed.tripPlans ?? []);
         setOnboardingDone(parsed.onboardingDone ?? false);
       }
     }).finally(() => setHydrated(true));
@@ -75,8 +115,8 @@ export function StoreProvider({children}: {children: React.ReactNode}) {
       image: undefined,
       uri: typeof item.image === 'object' && 'uri' in item.image ? item.image.uri : undefined,
     }));
-    AsyncStorage.setItem(key, JSON.stringify({clothes: customClothes, saved, savedOutfits, favorites, attempts, onboardingDone}));
-  }, [attempts, clothes, favorites, hydrated, onboardingDone, saved, savedOutfits]);
+    AsyncStorage.setItem(key, JSON.stringify({clothes: customClothes, saved, savedOutfits, favorites, attempts, plannedLooks, tripPlans, onboardingDone}));
+  }, [attempts, clothes, favorites, hydrated, onboardingDone, plannedLooks, saved, savedOutfits, tripPlans]);
 
   const value = useMemo<Store>(() => ({
     hydrated,
@@ -85,6 +125,8 @@ export function StoreProvider({children}: {children: React.ReactNode}) {
     savedOutfits,
     favorites,
     attempts,
+    plannedLooks,
+    tripPlans,
     onboardingDone,
     addClothing: item => setClothes(current => [...current, {...item, id: `custom-${Date.now()}`, custom: true}]),
     deleteClothing: id => setClothes(current => current.filter(item => item.id !== id || !item.custom)),
@@ -100,8 +142,31 @@ export function StoreProvider({children}: {children: React.ReactNode}) {
     toggleFavorite: id => setFavorites(current => current.includes(id) ? current.filter(value => value !== id) : [id, ...current]),
     addAttempt: (score, duration) => setAttempts(current => [{id: `${Date.now()}`, date: new Date().toISOString(), score, duration}, ...current]),
     clearAttempts: () => setAttempts([]),
+    addPlannedLook: value => setPlannedLooks(current => [{...value, id: `${Date.now()}`}, ...current].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())),
+    updatePlannedLookStatus: (id, status) => setPlannedLooks(current => current.map(item => item.id === id ? {...item, status} : item)),
+    togglePlannedLookChecklist: (id, item) => setPlannedLooks(current => current.map(look => {
+      if (look.id !== id) {
+        return look;
+      }
+      const completedChecklist = look.completedChecklist.includes(item)
+        ? look.completedChecklist.filter(value => value !== item)
+        : [...look.completedChecklist, item];
+      return {...look, completedChecklist};
+    })),
+    deletePlannedLook: id => setPlannedLooks(current => current.filter(item => item.id !== id)),
+    addTripPlan: value => setTripPlans(current => [{...value, id: `${Date.now()}`}, ...current].sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())),
+    toggleTripPackedItem: (id, item) => setTripPlans(current => current.map(plan => {
+      if (plan.id !== id) {
+        return plan;
+      }
+      const packedChecklist = plan.packedChecklist.includes(item)
+        ? plan.packedChecklist.filter(value => value !== item)
+        : [...plan.packedChecklist, item];
+      return {...plan, packedChecklist};
+    })),
+    deleteTripPlan: id => setTripPlans(current => current.filter(item => item.id !== id)),
     finishOnboarding: () => setOnboardingDone(true),
-  }), [attempts, clothes, favorites, hydrated, onboardingDone, saved, savedOutfits]);
+  }), [attempts, clothes, favorites, hydrated, onboardingDone, plannedLooks, saved, savedOutfits, tripPlans]);
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

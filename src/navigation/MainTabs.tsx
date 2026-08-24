@@ -4,8 +4,8 @@ import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import ChatScreen from '../features/chat/screens/ChatScreen';
 import JournalScreen from '../features/journal/screens/JournalScreen';
 import OutfitScreen from '../features/outfit/screens/OutfitScreen';
-import QuizHomeScreen from '../features/quiz/screens/QuizHomeScreen';
 import SavedScreen from '../features/saved/screens/SavedScreen';
+import TrendsScreen from '../features/trends/screens/TrendsScreen';
 import WardrobeScreen from '../features/wardrobe/screens/WardrobeScreen';
 import {colors} from '../theme';
 import {MainTabParamList} from './types';
@@ -17,7 +17,7 @@ const icons: Record<keyof MainTabParamList, string> = {
   Marco: '🕶️',
   Saved: '🎒',
   Journal: '📰',
-  Quiz: '🏆',
+  Trends: '✦',
 };
 
 function TabIcon({name, color}: {name: keyof MainTabParamList; color: string}) {
@@ -29,6 +29,7 @@ export default function MainTabs() {
     <Tab.Navigator
       screenOptions={({route}) => ({
         headerShown: false,
+        animation: 'fade',
         tabBarStyle: styles.bar,
         tabBarActiveTintColor: colors.gold,
         tabBarInactiveTintColor: '#686773',
@@ -40,7 +41,7 @@ export default function MainTabs() {
       <Tab.Screen name="Marco" component={ChatScreen} />
       <Tab.Screen name="Saved" component={SavedScreen} />
       <Tab.Screen name="Journal" component={JournalScreen} />
-      <Tab.Screen name="Quiz" component={QuizHomeScreen} />
+      <Tab.Screen name="Trends" component={TrendsScreen} />
     </Tab.Navigator>
   );
 }

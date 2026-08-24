@@ -13,5 +13,5 @@ export type MainTabParamList = {
   Marco: undefined;
   Saved: undefined;
   Journal: undefined;
-  Quiz: undefined;
+  Trends: undefined;
 };

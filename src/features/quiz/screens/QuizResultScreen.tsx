@@ -34,7 +34,7 @@ export default function QuizResultScreen({route, navigation}: Props) {
         </View>
         <Mentor text={percent >= 80 ? 'Excellent eye. You read silhouette and styling signals with confidence.' : 'Good effort. Keep studying proportions, textures and the small details that define a style.'} />
         <Button label="↻  Play Again" onPress={() => navigation.replace('QuizPlay')} />
-        <Button secondary label="Back Home" onPress={() => navigation.reset({index: 0, routes: [{name: 'Tabs', state: {index: 5, routes: [{name: 'Outfit'}, {name: 'Wardrobe'}, {name: 'Marco'}, {name: 'Saved'}, {name: 'Journal'}, {name: 'Quiz'}]}}]})} />
+        <Button secondary label="Back Home" onPress={() => navigation.reset({index: 0, routes: [{name: 'Tabs', state: {index: 5, routes: [{name: 'Outfit'}, {name: 'Wardrobe'}, {name: 'Marco'}, {name: 'Saved'}, {name: 'Journal'}, {name: 'Trends'}]}}]})} />
       </View>
     </Screen>
   );

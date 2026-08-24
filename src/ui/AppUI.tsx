@@ -7,15 +7,19 @@ export const titleFont = Platform.select({ios: 'Georgia', android: 'serif'});
 
 export function Button({label, onPress, disabled, compact, secondary}: {label: string; onPress: () => void; disabled?: boolean; compact?: boolean; secondary?: boolean}) {
   return (
-    <Pressable disabled={disabled} onPress={onPress} style={({pressed}) => [
-      styles.button,
-      compact && styles.buttonCompact,
-      secondary && styles.buttonSecondary,
-      disabled && styles.buttonDisabled,
-      pressed && !disabled && styles.pressed,
-    ]}>
+    <MotionPressable
+      disabled={disabled}
+      onPress={onPress}
+      pressScale={0.94}
+      style={({pressed}: {pressed: boolean}) => [
+        styles.button,
+        compact && styles.buttonCompact,
+        secondary && styles.buttonSecondary,
+        disabled && styles.buttonDisabled,
+        pressed && !disabled && styles.pressed,
+      ]}>
       <Text style={[styles.buttonText, secondary && styles.buttonTextSecondary]}>{label}</Text>
-    </Pressable>
+    </MotionPressable>
   );
 }
 
@@ -31,32 +35,176 @@ export function Header({eyebrow, title, action}: {eyebrow: string; title: string
   );
 }
 
+export function Reveal({
+  children,
+  delay = 0,
+  distance = 34,
+  duration = 520,
+  style,
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  distance?: number;
+  duration?: number;
+  style?: any;
+}) {
+  const fade = useRef(new Animated.Value(0)).current;
+  const lift = useRef(new Animated.Value(distance)).current;
+  const scale = useRef(new Animated.Value(0.92)).current;
+
+  useEffect(() => {
+    fade.setValue(0);
+    lift.setValue(distance);
+    scale.setValue(0.92);
+    Animated.parallel([
+      Animated.timing(fade, {
+        toValue: 1,
+        duration: Math.max(240, duration - 120),
+        delay,
+        useNativeDriver: true,
+      }),
+      Animated.spring(lift, {
+        toValue: 0,
+        delay,
+        damping: 16,
+        mass: 0.9,
+        stiffness: 110,
+        useNativeDriver: true,
+      }),
+      Animated.spring(scale, {
+        toValue: 1,
+        delay,
+        damping: 15,
+        mass: 0.85,
+        stiffness: 120,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [delay, distance, duration, fade, lift, scale]);
+
+  return (
+    <Animated.View style={[style, {opacity: fade, transform: [{translateY: lift}, {scale}]}]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+export function HeroReveal({children, delay = 0, style}: {children: React.ReactNode; delay?: number; style?: any}) {
+  return (
+    <Reveal delay={delay} distance={48} duration={620} style={style}>
+      {children}
+    </Reveal>
+  );
+}
+
+export function CardReveal({children, delay = 0, style}: {children: React.ReactNode; delay?: number; style?: any}) {
+  return (
+    <Reveal delay={delay} distance={28} duration={500} style={style}>
+      {children}
+    </Reveal>
+  );
+}
+
+export function MotionPressable({
+  children,
+  style,
+  pressScale = 0.96,
+  ...props
+}: {
+  children: React.ReactNode;
+  style?: any;
+  pressScale?: number;
+  [key: string]: any;
+}) {
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const animateTo = (value: number) => {
+    Animated.spring(scale, {
+      toValue: value,
+      damping: 18,
+      mass: 0.7,
+      stiffness: 220,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  return (
+    <Pressable
+      {...props}
+      onPressIn={(event: any) => {
+        animateTo(pressScale);
+        props.onPressIn?.(event);
+      }}
+      onPressOut={(event: any) => {
+        animateTo(1);
+        props.onPressOut?.(event);
+      }}
+      style={typeof style === 'function' ? style : style}>
+      <Animated.View style={{transform: [{scale}]}}>
+        {children}
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+function renderStaggeredChildren(children: React.ReactNode, baseDelay = 90, fill = false) {
+  const items = React.Children.toArray(children);
+  return items.map((child, index) => {
+    if (child === null || child === undefined || typeof child === 'boolean') {
+      return child;
+    }
+    return (
+      <CardReveal
+        key={index}
+        delay={baseDelay + index * 110}
+        style={fill && items.length === 1 ? styles.fillReveal : undefined}>
+        {child}
+      </CardReveal>
+    );
+  });
+}
+
 export function Screen({children, scroll = true}: {children: React.ReactNode; scroll?: boolean}) {
   const {height} = useWindowDimensions();
   const compact = height < 760;
   const fade = useRef(new Animated.Value(0)).current;
-  const lift = useRef(new Animated.Value(14)).current;
+  const lift = useRef(new Animated.Value(30)).current;
+  const scale = useRef(new Animated.Value(0.97)).current;
 
   useEffect(() => {
     fade.setValue(0);
-    lift.setValue(14);
+    lift.setValue(30);
+    scale.setValue(0.97);
     Animated.parallel([
-      Animated.timing(fade, {toValue: 1, duration: 320, useNativeDriver: true}),
-      Animated.timing(lift, {toValue: 0, duration: 320, useNativeDriver: true}),
+      Animated.timing(fade, {toValue: 1, duration: 280, useNativeDriver: true}),
+      Animated.spring(lift, {
+        toValue: 0,
+        damping: 17,
+        mass: 0.9,
+        stiffness: 105,
+        useNativeDriver: true,
+      }),
+      Animated.spring(scale, {
+        toValue: 1,
+        damping: 16,
+        mass: 0.85,
+        stiffness: 120,
+        useNativeDriver: true,
+      }),
     ]).start();
-  }, [fade, lift]);
+  }, [fade, lift, scale]);
 
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
       {scroll ? (
         <ScrollView contentContainerStyle={[styles.screen, compact && styles.screenCompact]} showsVerticalScrollIndicator={false}>
-          <Animated.View style={[styles.reveal, {opacity: fade, transform: [{translateY: lift}]}]}>
-            {children}
+          <Animated.View style={[styles.reveal, {opacity: fade, transform: [{translateY: lift}, {scale}]}]}>
+            {renderStaggeredChildren(children)}
           </Animated.View>
         </ScrollView>
       ) : (
-        <Animated.View style={[styles.screenFlex, compact && styles.screenFlexCompact, {opacity: fade, transform: [{translateY: lift}]}]}>
-          {children}
+        <Animated.View style={[styles.screenFlex, compact && styles.screenFlexCompact, {opacity: fade, transform: [{translateY: lift}, {scale}]}]}>
+          {renderStaggeredChildren(children, 90, true)}
         </Animated.View>
       )}
     </SafeAreaView>
@@ -84,6 +232,7 @@ export const styles = StyleSheet.create({
   screenFlex: {flex: 1, padding: 16},
   screenFlexCompact: {padding: 12},
   reveal: {gap: 14},
+  fillReveal: {flex: 1},
   text: {color: colors.text},
   body: {color: colors.muted, fontSize: 14, lineHeight: 22},
   muted: {color: colors.muted, fontSize: 12},
@@ -146,8 +295,9 @@ export const styles = StyleSheet.create({
   cardTitle: {color: colors.text, fontSize: 13, lineHeight: 18, fontWeight: '700'},
   cardDescription: {color: colors.muted, fontSize: 11, lineHeight: 16},
   modalShade: {flex: 1, backgroundColor: '#000000AA', justifyContent: 'flex-end'},
+  modalBackdrop: {position: 'absolute', inset: 0},
   modalShadeCenter: {flex: 1, backgroundColor: '#000000AA', justifyContent: 'center'},
-  sheet: {backgroundColor: '#0F0F1C', borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: colors.border, maxHeight: '89%', padding: 20, gap: 14, marginBottom: 20},
+  sheet: {backgroundColor: '#0F0F1C', borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: colors.border, maxHeight: '86%', padding: 20, gap: 14, marginBottom: 30},
   formSheet: {backgroundColor: '#0F0F1C', borderRadius: 26, borderWidth: 1, borderColor: colors.border, maxHeight: '82%', padding: 20, gap: 14, marginHorizontal: 18},
   sheetHandle: {width: 40, height: 4, backgroundColor: '#484754', borderRadius: 2, alignSelf: 'center'},
   sheetHeader: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
@@ -169,7 +319,10 @@ export const styles = StyleSheet.create({
   trackFill: {width: '82%', height: 3, backgroundColor: colors.emerald},
   tipCard: {backgroundColor: '#09201C', borderWidth: 1, borderColor: '#0E4B3C', padding: 14, borderRadius: 14},
   add: {width: 44, height: 44, borderRadius: 22, backgroundColor: colors.gold, justifyContent: 'center', alignItems: 'center', shadowColor: colors.gold, shadowOpacity: 0.45, shadowRadius: 16},
+  addSecondary: {width: 58, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border},
   addText: {fontSize: 24, color: '#101012'},
+  addMiniText: {color: colors.text, fontSize: 11, fontWeight: '700'},
+  headerActions: {flexDirection: 'row', gap: 8},
   stats: {flexDirection: 'row', gap: 10},
   stat: {flex: 1, minHeight: 68, backgroundColor: colors.surface, borderRadius: 13, borderWidth: 1, borderColor: colors.border, padding: 12, justifyContent: 'space-between'},
   statValue: {color: colors.gold, fontSize: 20, fontWeight: '800'},
@@ -182,6 +335,15 @@ export const styles = StyleSheet.create({
   clothingCard: {width: '48.5%', backgroundColor: colors.surface, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: colors.border},
   clothingImage: {width: '100%', height: 142, resizeMode: 'cover', backgroundColor: '#EAEAEA'},
   clothingCopy: {padding: 10, gap: 6},
+  detailClothingImage: {width: '100%', height: 240, resizeMode: 'cover', borderRadius: 18, backgroundColor: '#EAEAEA', marginBottom: 12},
+  detailFacts: {flexDirection: 'row', gap: 10, marginBottom: 14},
+  detailFactCard: {flex: 1, minHeight: 78, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, padding: 12, justifyContent: 'space-between'},
+  detailSection: {marginBottom: 14, gap: 8},
+  detailTags: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},
+  detailTag: {paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface},
+  colorTag: {paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: `${colors.gold}55`, backgroundColor: '#1A1810'},
+  detailTagText: {color: colors.text, fontSize: 12, fontWeight: '600'},
+  detailBottomSpacer: {height: 30},
   deleteSmall: {borderWidth: 1, borderColor: `${colors.red}55`, borderRadius: 8, padding: 7, alignItems: 'center'},
   deleteText: {color: colors.red, fontSize: 12, fontWeight: '600'},
   inputLabel: {color: '#85838E', fontSize: 10, letterSpacing: 1.4, marginTop: 8, marginBottom: 7},
@@ -189,6 +351,7 @@ export const styles = StyleSheet.create({
   photoPreview: {width: '100%', height: '100%', resizeMode: 'cover'},
   photoIcon: {color: '#5D5B68', fontSize: 35},
   input: {height: 50, borderWidth: 1, borderColor: colors.border, borderRadius: 12, backgroundColor: colors.surfaceAlt, color: colors.text, paddingHorizontal: 14, fontSize: 14},
+  inputMultiline: {height: 110, paddingVertical: 14, textAlignVertical: 'top'},
   chatHeader: {height: 68, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 10},
   chatIdentity: {flex: 1},
   online: {color: colors.emerald, fontSize: 11, fontWeight: '600'},
@@ -207,6 +370,11 @@ export const styles = StyleSheet.create({
   question: {padding: 11, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 11, marginBottom: 7},
   questionText: {color: '#B7B4BF', fontSize: 11, lineHeight: 15},
   count: {padding: 12, borderWidth: 1, borderColor: colors.border, borderRadius: 12, backgroundColor: colors.surface},
+  switchRow: {flexDirection: 'row', borderWidth: 1, borderColor: colors.border, borderRadius: 16, backgroundColor: colors.surfaceAlt, padding: 4},
+  switchTab: {flex: 1, minHeight: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center'},
+  switchTabActive: {backgroundColor: colors.gold},
+  switchTabText: {color: colors.muted, fontSize: 13, fontWeight: '700'},
+  switchTabTextActive: {color: '#111'},
   empty: {alignItems: 'center', paddingVertical: 70, gap: 12},
   emptyIcon: {color: colors.gold, fontSize: 38},
   adviceCard: {backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 17, padding: 15, gap: 10},
@@ -215,6 +383,47 @@ export const styles = StyleSheet.create({
   adviceActions: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'},
   savedPreviewRow: {gap: 8},
   savedPreviewImage: {width: 72, height: 72, borderRadius: 12, backgroundColor: '#EAEAEA'},
+  trendsYearBlock: {gap: 12},
+  trendsYearHeader: {gap: 6, marginTop: 6},
+  trendsYearTitle: {color: colors.gold, fontSize: 24, fontFamily: titleFont, fontWeight: '800'},
+  trendCard: {backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 20, overflow: 'hidden'},
+  trendHero: {height: 220, justifyContent: 'flex-end'},
+  trendHeroOverlay: {padding: 16, gap: 8},
+  trendHeroTitle: {color: colors.text, fontFamily: titleFont, fontSize: 25, lineHeight: 30, fontWeight: '700'},
+  trendCardBody: {padding: 16, gap: 8},
+  trendBulletRow: {flexDirection: 'row', gap: 8, alignItems: 'flex-start'},
+  trendBullet: {color: colors.gold, fontSize: 14, lineHeight: 22, marginTop: -1},
+  trendTipAlt: {backgroundColor: '#101B2A', borderColor: '#20456E'},
+  trendSourcesCard: {backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 18, padding: 15, gap: 8},
+  trendSourceLink: {paddingVertical: 4},
+  plannerTemplatesRow: {gap: 10, paddingVertical: 2},
+  templateCard: {width: 240, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 14, gap: 9},
+  planCard: {backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 18, padding: 15, gap: 12},
+  tripCard: {backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 18, padding: 15, gap: 12},
+  tripTag: {color: colors.blue, borderColor: '#4C7FD255'},
+  planHeader: {flexDirection: 'row', gap: 12},
+  planStatusPill: {paddingHorizontal: 10, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: colors.border, alignSelf: 'flex-start', backgroundColor: colors.surfaceAlt},
+  planStatusReady: {backgroundColor: '#17251E', borderColor: '#24533F'},
+  planStatusWorn: {backgroundColor: '#121F38', borderColor: '#2D5AAA'},
+  planStatusText: {color: colors.muted, fontSize: 10, fontWeight: '700'},
+  planStatusTextReady: {color: colors.emerald},
+  planStatusTextWorn: {color: colors.blue},
+  planPreviewItem: {gap: 6, width: 72},
+  planChecklistCard: {borderWidth: 1, borderColor: colors.border, borderRadius: 14, backgroundColor: colors.surfaceAlt, padding: 12, gap: 9},
+  checkRow: {flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4},
+  checkRowDone: {opacity: 0.9},
+  checkIndicator: {color: colors.muted, fontSize: 14, width: 18},
+  checkIndicatorDone: {color: colors.emerald},
+  checkLabelDone: {color: colors.text},
+  planActions: {flexDirection: 'row', gap: 10},
+  tripCounter: {minWidth: 68, minHeight: 68, borderRadius: 16, borderWidth: 1, borderColor: '#3664B8', backgroundColor: '#121F38', justifyContent: 'center', alignItems: 'center', paddingHorizontal: 10},
+  tripCounterValue: {color: colors.blue, fontSize: 17, fontWeight: '800'},
+  tripDaysCard: {borderWidth: 1, borderColor: colors.border, borderRadius: 14, backgroundColor: colors.surfaceAlt, padding: 12, gap: 10},
+  tripDayRow: {flexDirection: 'row', gap: 10, alignItems: 'flex-start'},
+  tripDayBadge: {minWidth: 54, color: colors.blue, fontSize: 11, fontWeight: '700', paddingTop: 2},
+  savedOutfitSelect: {width: 210, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 10, gap: 9},
+  savedOutfitSelectActive: {borderColor: `${colors.gold}88`, backgroundColor: '#1A1810'},
+  savedOutfitThumb: {width: 56, height: 56, borderRadius: 10, backgroundColor: '#EAEAEA'},
   row: {flexDirection: 'row', gap: 8},
   squareAction: {width: 34, height: 32, borderRadius: 9, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center'},
   squareDanger: {borderColor: `${colors.red}55`},

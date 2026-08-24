@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 import {FlatList, Image, Modal, Pressable, Text, View} from 'react-native';
 import {categories, Category, Clothing} from '../../../data/clothing';
 import {useStore} from '../../../store';
-import {Button, Header, Mentor, Screen, styles as s} from '../../../ui/AppUI';
+import {Button, Header, Mentor, MotionPressable, Screen, styles as s} from '../../../ui/AppUI';
 
 export default function OutfitScreen() {
   const {clothes, saveOutfit, savedOutfits} = useStore();
@@ -67,13 +67,13 @@ export default function OutfitScreen() {
         {categories.map(category => {
           const item = selected[category];
           return (
-            <Pressable key={category} onPress={() => setPicker(category)} style={[s.slot, item && s.slotFilled]}>
+            <MotionPressable key={category} onPress={() => setPicker(category)} style={[s.slot, item && s.slotFilled]} pressScale={0.97}>
               {item ? <Image source={item.image} style={s.slotImage} /> : <Text style={s.slotIcon}>＋</Text>}
               <View style={s.slotCopy}>
                 <Text style={s.micro}>{category.toUpperCase()}</Text>
                 <Text numberOfLines={1} style={s.cardTitle}>{item?.name ?? `Add ${category}`}</Text>
               </View>
-            </Pressable>
+            </MotionPressable>
           );
         })}
       </View>
@@ -90,7 +90,7 @@ export default function OutfitScreen() {
               keyExtractor={item => item.id}
               contentContainerStyle={s.pickerList}
               renderItem={({item}) => (
-                <Pressable style={s.pickerItem} onPress={() => {
+                <MotionPressable style={s.pickerItem} pressScale={0.965} onPress={() => {
                   if (picker) {
                     setSelected(current => ({...current, [picker]: item}));
                   }
@@ -98,7 +98,7 @@ export default function OutfitScreen() {
                 }}>
                   <Image source={item.image} style={s.pickerImage} />
                   <Text numberOfLines={2} style={s.cardTitle}>{item.name}</Text>
-                </Pressable>
+                </MotionPressable>
               )}
             />
           </Pressable>
